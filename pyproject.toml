@@ -1,17 +1,54 @@
 [build-system]
 requires = [
+    # Same as dependency-groups.build
     "setuptools>=46.4.0",
     "wheel>=0.30.0",
-    "Cython~=3.0",
+    "Cython~=3.3.0",
     "dimod==0.12.21; python_version<'3.15'",    # oldest we support
     "dimod==0.12.23; python_version>='3.15'",   # first that supports Python 3.15
 ]
 build-backend = "setuptools.build_meta"
 
+[dependency-groups]
+build = [
+    # Same as build-system.requires
+    "setuptools>=46.4.0",
+    "wheel>=0.30.0",
+    "Cython~=3.3.0",
+    "dimod==0.12.21; python_version<'3.15'",    # oldest we support
+    "dimod==0.12.23; python_version>='3.15'",   # first that supports Python 3.15
+]
+changelog = [
+    "reno==4.1.0",
+]
+deps-oldest = [
+    "dimod==0.12.21; python_version<'3.15'",    # oldest we support
+    "dimod==0.12.23; python_version>='3.15'",   # first that supports Python 3.15
+
+    "oldest-supported-numpy; python_version < '3.13'",
+    "numpy==2.1.0; python_version~='3.13.0'",
+    "numpy==2.3.2; python_version~='3.14.0'",
+    "numpy==2.5.2; python_version>='3.15'",
+]
+dev = [
+    {include-group = "build"},
+    {include-group = "changelog"},
+    {include-group = "deps-oldest"},
+]
+docs = [
+    "pydata-sphinx-theme==0.16.1",
+    "sphinx==8.2.3",
+    "breathe>4.35",
+]
+test = [
+    "coverage[toml]>=7.0.0",    # native namespace package support added in 7.0.0
+    "parameterized",
+]
+
 [tool.cibuildwheel]
 build-verbosity = "1"
 skip = "pp* *musllinux*"
-before-test = "pip install -r {project}/tests/requirements.txt"
+before-test = "pip install --group test"
 test-command = "python -m unittest discover {project}/tests/"
 
 [tool.cibuildwheel.linux]
