@@ -137,6 +137,7 @@ class SpinReversalTransformComposite(ComposedSampler):
     def sample(self, bqm: dimod.BinaryQuadraticModel, *,
                srts: typing.Optional[np.ndarray] = None,
                num_spin_reversal_transforms: typing.Optional[int] = None,
+               spin_reversal_variables: typing.Optional[typing.Iterable[typing.Hashable]] = None,
                **kwargs,
                ):
         """Sample from the binary quadratic model.
@@ -159,13 +160,23 @@ class SpinReversalTransformComposite(ComposedSampler):
                 If ``srts`` is set then ``num_spin_reversal_transforms``
                 is inferred by the shape, otherwise the default is 1.
 
+            spin_reversal_variables:
+                Variables of the binary quadratic model that are eligible to
+                be flipped. Spin reversal transforms are generated randomly
+                for these variables only; all other variables are never flipped.
+                Labels that are not variables of the binary quadratic model
+                are ignored. By default, all variables are eligible. Cannot be combined
+                with ``srts``, which already specifies exactly what is flipped.
+
         Returns:
             A sample set. Note that for a sampler that returns ``num_reads`` samples,
             the sample set will contain ``num_reads*num_spin_reversal_transforms`` samples.
 
         Raises:
             ValueError: If ``srts`` is inconsistent with
-            ``num_spin_reversal_transforms`` or the binary quadratic model.
+            ``num_spin_reversal_transforms`` or the binary quadratic model,
+            if ``spin_reversal_variables`` is specified together with ``srts``,
+            or if ``spin_reversal_variables`` is a string.
 
         Examples:
             This example runs 10 spin reversals applied to an unfrustrated chain
@@ -209,6 +220,17 @@ class SpinReversalTransformComposite(ComposedSampler):
         elif num_spin_reversal_transforms is None:
             num_spin_reversal_transforms = 1
 
+        if spin_reversal_variables is not None:
+            if srts is not None:
+                raise ValueError('spin_reversal_variables cannot be specified together with srts')
+            if isinstance(spin_reversal_variables, str):
+                # a bare string would otherwise be silently treated as a collection of characters
+                raise ValueError('spin_reversal_variables must be an iterable of variable labels, '
+                                 'not a string; use e.g. [label]')
+            # labels that are not in the bqm are ignored
+            subset = [bqm.variables.index(v) for v in spin_reversal_variables
+                      if v in bqm.variables]
+
         # No SRTs, so just pass the problem through
         if num_spin_reversal_transforms == 0 or not bqm.num_variables:
             sampleset = sampler.sample(bqm, **kwargs)
@@ -219,6 +241,10 @@ class SpinReversalTransformComposite(ComposedSampler):
 
         if srts is None:
             srts = self.rng.random((num_spin_reversal_transforms, bqm.num_variables)) > .5
+            if spin_reversal_variables is not None:
+                mask = np.zeros(bqm.num_variables, dtype=bool)
+                mask[subset] = True
+                srts &= mask
 
         # we'll be modifying the BQM, so make a copy
         bqm = bqm.copy()

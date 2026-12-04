@@ -1,0 +1,14 @@
+---
+features:
+  - |
+    Add a ``spin_reversal_variables`` argument to ``SpinReversalTransformComposite.sample()``.
+    When specified, randomly generated spin reversal transforms only flip the given subset of variables.
+    Labels that are not variables of the binary quadratic model are ignored.
+    It cannot be combined with the ``srts`` argument.
+    Use cases:
+     - In multicolor annealing we may have a set of qubits on source lines, the source
+     polarization cannot be altered on a per qubit basis, it is necessary to avoid qubits on these
+     source lines when using spin reversal transforms.
+     - flux_biases when used as purposeful model parameters (as opposed to calibration refinement)
+     explicitely break the sign symmetry. We do not wish to include these. Note that a feature update
+     could include support for flux_bias flipping, in which case they would not longer require exclusion.
