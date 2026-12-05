@@ -1,0 +1,19 @@
+---
+features:
+  - |
+    Add a ``spin_reversal_variables`` argument to ``SpinReversalTransformComposite``.
+    It is set when the composite is created, is available as the class attribute
+    ``spin_reversal_variables``, and is used by every call to ``sample()``.
+    Randomly generated spin reversal transforms then only flip the given subset of variables.
+    Labels that are not variables of the binary quadratic model are ignored.
+    The ``srts`` argument of ``sample()`` can still be used to specify exactly what is flipped,
+    and takes precedence.
+    Use cases:
+     - In multicolor annealing we may have a set of reverse-annealed qubits on
+     a single line. We cannot apply srts in general to these reverse-annealed
+     qubits since it changes the interpretation of the initial condition which
+     is typically inflexible (except on a set-wise level).
+     - flux_biases and other symmetry breaking parameters may exist at certain
+     sites by design, and are not by default touched in the spin-reversal
+     composite. To leave dynamics invariant it can be necessary to avoid
+     transformations on those sites.

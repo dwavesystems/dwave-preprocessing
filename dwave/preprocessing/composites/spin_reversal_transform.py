@@ -48,6 +48,15 @@ class SpinReversalTransformComposite(ComposedSampler):
 
         seed: As passed to :func:`numpy.random.default_rng`.
 
+        spin_reversal_variables: Variables eligible to be flipped by randomly
+            generated spin reversal transforms. All other variables are never
+            flipped. Labels that are not variables of the binary quadratic
+            model being sampled are ignored. By default (``None``), all
+            variables are eligible. Stored as the attribute
+            ``spin_reversal_variables``. To flip an arbitrary, explicitly
+            chosen set of variables, use the ``srts`` argument of
+            :meth:`sample`, which takes precedence.
+
     Examples:
         This example composes a dimod ExactSolver sampler with spin transforms then
         uses it to sample an Ising problem.
@@ -72,9 +81,16 @@ class SpinReversalTransformComposite(ComposedSampler):
     _parameters: typing.Dict[str, typing.Sequence[str]]
     _properties: typing.Dict[str, typing.Any]
 
-    def __init__(self, child: dimod.core.Sampler, *, seed=None):
+    def __init__(self, child: dimod.core.Sampler, *, seed=None,
+                 spin_reversal_variables: typing.Optional[typing.Iterable[typing.Hashable]] = None):
+        if isinstance(spin_reversal_variables, str):
+            # a bare string would otherwise be silently treated as a collection of characters
+            raise ValueError('spin_reversal_variables must be an iterable of variable labels, '
+                             'not a string; use e.g. [label]')
         self._child = child
         self.rng = np.random.default_rng(seed)
+        self.spin_reversal_variables = (None if spin_reversal_variables is None
+                                        else tuple(spin_reversal_variables))
 
     @property
     def children(self) -> typing.List[dimod.core.Sampler]:
@@ -93,7 +109,7 @@ class SpinReversalTransformComposite(ComposedSampler):
         except AttributeError:
             pass
 
-        self._parameters = parameters = dict(spin_reversal_variables=tuple())
+        self._parameters = parameters = dict()
         parameters.update(self._child.parameters)
         return parameters
 
@@ -149,7 +165,9 @@ class SpinReversalTransformComposite(ComposedSampler):
                 True indicates a flip and False indicates no flip; applied to
                 in the order given by ``bqm.variables``.
                 If this is not specified as an input values are generated uniformly
-                at random from the class pseudo-random number generator.
+                at random from the class pseudo-random number generator, for the
+                variables in the class attribute ``spin_reversal_variables``
+                (all variables by default).
 
             num_spin_reversal_transforms:
                 Number of spin reversal transform runs.
@@ -219,6 +237,13 @@ class SpinReversalTransformComposite(ComposedSampler):
 
         if srts is None:
             srts = self.rng.random((num_spin_reversal_transforms, bqm.num_variables)) > .5
+            if self.spin_reversal_variables is not None:
+                # labels that are not in the bqm are ignored
+                subset = [bqm.variables.index(v) for v in self.spin_reversal_variables
+                          if v in bqm.variables]
+                mask = np.zeros(bqm.num_variables, dtype=bool)
+                mask[subset] = True
+                srts &= mask
 
         # we'll be modifying the BQM, so make a copy
         bqm = bqm.copy()

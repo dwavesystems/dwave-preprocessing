@@ -268,6 +268,56 @@ class TestSpinTransformComposite(unittest.TestCase):
             with self.assertRaises(ValueError):
                 # Inconsistent arguments
                 ss = sampler.sample(bqm, srts=srts, num_spin_reversal_transforms=num_spin_reversal_transforms+1)
-            
 
-        
+    def test_spin_reversal_variables(self):
+        class Sampler:
+            def sample(self, bqm):
+                return dimod.SampleSet.from_samples_bqm(([-1] * bqm.num_variables, list(bqm.variables)), bqm)
+
+        bqm = dimod.BinaryQuadraticModel({v: -1 for v in "abcdefgh"}, {}, 0, 'SPIN')
+        subset = ["b", "d", "e"]
+        sampler = SpinReversalTransformComposite(Sampler(), seed=42,
+                                                 spin_reversal_variables=subset)
+        self.assertEqual(sampler.spin_reversal_variables, tuple(subset))
+
+        ss = sampler.sample(bqm, num_spin_reversal_transforms=50)
+        self.assertEqual(len(ss), 50)
+        # sampleset is in the variable order of the bqm; flips are undone, so
+        # a variable that is never flipped keeps the child's sample value (-1)
+        # and a flipped variable takes value +1
+        for v in bqm.variables:
+            col = ss.record.sample[:, ss.variables.index(v)]
+            if v in subset:
+                self.assertTrue((col == 1).any())
+            else:
+                self.assertTrue((col == -1).all())
+
+        with self.subTest('default flips all variables'):
+            ss = SpinReversalTransformComposite(Sampler(), seed=42).sample(
+                bqm, num_spin_reversal_transforms=50)
+            self.assertTrue(((ss.record.sample == 1).any(axis=0)).all())
+
+        with self.subTest('empty subset flips nothing'):
+            ss = SpinReversalTransformComposite(Sampler(), spin_reversal_variables=[]).sample(
+                bqm, num_spin_reversal_transforms=5)
+            self.assertTrue((ss.record.sample == -1).all())
+
+        with self.subTest('labels not in the bqm are ignored'):
+            s2 = SpinReversalTransformComposite(Sampler(), seed=42,
+                                                spin_reversal_variables=subset + ["z", 99])
+            ss = s2.sample(bqm, num_spin_reversal_transforms=50)
+            for v in bqm.variables:
+                col = ss.record.sample[:, ss.variables.index(v)]
+                if v in subset:
+                    self.assertTrue((col == 1).any())
+                else:
+                    self.assertTrue((col == -1).all())
+
+        with self.subTest('srts take precedence'):
+            srts = np.ones((1, bqm.num_variables), dtype=bool)
+            ss = sampler.sample(bqm, srts=srts)
+            self.assertTrue((ss.record.sample == 1).all())
+
+        with self.subTest('string rejected'):
+            with self.assertRaises(ValueError):
+                SpinReversalTransformComposite(Sampler(), spin_reversal_variables="abc")
