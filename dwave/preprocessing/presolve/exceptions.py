@@ -12,10 +12,4 @@
 #    See the License for the specific language governing permissions and
 #    limitations under the License.
 
-
-class InvalidModelError(ValueError):
-    """Error for models that are ill-constructed or otherwise not valid.
-
-    This is disctinct from infeasibility.
-    """
-    pass
+from dimod.presolve.exceptions import InvalidModelError

@@ -43,6 +43,11 @@ modindex_common_prefix = ['preprocessing.']
 
 doctest_global_setup = """
 import dwave.preprocessing
+
+# make sure numpy numeric scalars are printed without their type information,
+# e.g. as 3.0 rather than np.float64(3.0).
+import numpy
+numpy.set_printoptions(legacy='1.25')
 """
 
 # -- Breath ---------------------------------------------------------------
