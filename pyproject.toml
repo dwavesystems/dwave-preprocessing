@@ -31,7 +31,6 @@ dev = [
 docs = [
     "pydata-sphinx-theme==0.16.1",
     "sphinx==8.2.3",
-    "breathe>4.35",
 ]
 test = [
     "coverage[toml]>=7.0.0",    # native namespace package support added in 7.0.0

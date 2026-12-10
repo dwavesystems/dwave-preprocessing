@@ -82,11 +82,6 @@ jobs:
     steps:
       - checkout
       - run:
-          name: install doxygen
-          command: |
-            sudo apt update
-            sudo apt install doxygen
-      - run:
           name: install dependencies
           command: |
             python -m venv env
@@ -97,7 +92,7 @@ jobs:
           name: build docs
           command: |
             . env/bin/activate
-            make -C docs/ cpp html
+            make -C docs/ html
       - store_artifacts:
           path: ./docs/build/html
       - run:

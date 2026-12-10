@@ -21,7 +21,6 @@ extensions = [
     'sphinx.ext.todo',
     'sphinx.ext.viewcode',
     'sphinx.ext.ifconfig',
-    'breathe',
 ]
 
 autosummary_generate = True
@@ -49,13 +48,6 @@ import dwave.preprocessing
 import numpy
 numpy.set_printoptions(legacy='1.25')
 """
-
-# -- Breath ---------------------------------------------------------------
-import os
-config_directory = os.path.dirname(os.path.abspath(__file__))
-
-breathe_default_project = "dwave-preprocessing"
-breathe_projects = {'dwave-preprocessing': os.path.join(config_directory, 'build-cpp', 'xml')}
 
 # -- Options for HTML output -------------------------------------------------
 
