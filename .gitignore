@@ -39,7 +39,6 @@ coverage.xml
 # Sphinx documentation
 docs/build/
 docs/_build/
-docs/build-cpp/
 docs/generated/
 docs/*/generated/
 
@@ -55,13 +54,3 @@ venv/
 ENV/
 env.bak/
 venv.bak/
-
-# cython intermediate files
-dwave/preprocessing/cyfix_variables.cpp
-dwave/preprocessing/presolve/*.cpp
-dwave/preprocessing/presolve/*.html
-dwave/preprocessing/*.html
-
-# testing stuff
-testscpp/*.o
-testscpp/*.out
