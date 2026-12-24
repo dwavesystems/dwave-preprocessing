@@ -150,6 +150,29 @@ jobs:
 
       - run: *unix-run-tests
 
+  test-linux:
+    parameters:
+      python-version:
+        type: string
+
+    docker:
+      - image: python:<< parameters.python-version >>-slim
+
+    steps:
+      - checkout
+      - attach_workspace:
+          at: dist
+
+      - run:
+          name: Create virtualenv and install the wheel
+          command: |
+            python -m venv env
+            . env/bin/activate
+            python --version
+            pip install dist/*.whl
+
+      - run: *unix-run-tests
+
   test-osx:
     parameters:
       python-version:
@@ -279,6 +302,7 @@ workflows:
           matrix:
             parameters:
               python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+      - test-linux: *test-dist
       - test-osx: *test-dist
       - test-win: *test-dist
       - test-sdist:
@@ -295,6 +319,7 @@ workflows:
       - test-dependencies: &deploy-test-dist
           <<: *test-dist
           filters: *on-tag
+      - test-linux: *deploy-test-dist
       - test-osx: *deploy-test-dist
       - test-win: *deploy-test-dist
       - deploy-all:
@@ -306,5 +331,6 @@ workflows:
           requires:
             - build-dist
             - test-dependencies
+            - test-linux
             - test-osx
             - test-win
