@@ -12,7 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Pickled Feasibility and TechniqueFlags values can name this module.
-from dimod.presolve.cypresolve import cyPresolver, Feasibility, TechniqueFlags
+from dwave.preprocessing._deprecated import deprecated_getattr
 
+# Pickled Feasibility and TechniqueFlags values can name this module.
 __all__ = ['cyPresolver', 'Feasibility', 'TechniqueFlags']
+
+__getattr__ = deprecated_getattr(__name__, __all__)

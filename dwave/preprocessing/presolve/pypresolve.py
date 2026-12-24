@@ -85,6 +85,8 @@ You can also create the sample set for the original CQM:
 ['INTEGER', 6 rows, 6 samples, 1 variables]
 
 """
-from dimod.presolve.pypresolve import Feasibility, Presolver, TechniqueFlags
+from dwave.preprocessing._deprecated import deprecated_getattr
 
 __all__ = ["Feasibility", "Presolver", "TechniqueFlags"]
+
+__getattr__ = deprecated_getattr(__name__, __all__)

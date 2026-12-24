@@ -12,4 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from dimod.presolve.lower_bounds import roof_duality
+from dwave.preprocessing._deprecated import deprecated_getattr
+
+__all__ = ['roof_duality']
+
+__getattr__ = deprecated_getattr(__name__, __all__)
