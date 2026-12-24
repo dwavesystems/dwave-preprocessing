@@ -21,7 +21,6 @@ extensions = [
     'sphinx.ext.todo',
     'sphinx.ext.viewcode',
     'sphinx.ext.ifconfig',
-    'breathe',
 ]
 
 autosummary_generate = True
@@ -43,14 +42,12 @@ modindex_common_prefix = ['preprocessing.']
 
 doctest_global_setup = """
 import dwave.preprocessing
+
+# make sure numpy numeric scalars are printed without their type information,
+# e.g. as 3.0 rather than np.float64(3.0).
+import numpy
+numpy.set_printoptions(legacy='1.25')
 """
-
-# -- Breath ---------------------------------------------------------------
-import os
-config_directory = os.path.dirname(os.path.abspath(__file__))
-
-breathe_default_project = "dwave-preprocessing"
-breathe_projects = {'dwave-preprocessing': os.path.join(config_directory, 'build-cpp', 'xml')}
 
 # -- Options for HTML output -------------------------------------------------
 

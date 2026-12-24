@@ -46,7 +46,6 @@ or install from source:
 .. code-block:: bash
 
     pip install --group dev
-    python setup.py build_ext --inplace
     python setup.py install
 
 License

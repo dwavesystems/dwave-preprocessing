@@ -18,12 +18,13 @@ from dwave.preprocessing import *
 import dwave.preprocessing.composites
 from dwave.preprocessing.composites import *
 import dwave.preprocessing.lower_bounds
-from dwave.preprocessing.lower_bounds import *
+import dwave.preprocessing.presolve
+from dwave.preprocessing._deprecated import deprecated_getattr
 
-from dwave.preprocessing.presolve import *
+_deprecated_names = ['Feasibility', 'InvalidModelError', 'Presolver', 'roof_duality',
+                     'TechniqueFlags']
 
+__all__ = ['ClipComposite', 'ConnectedComponentsComposite', 'FixVariablesComposite',
+           'ScaleComposite', 'SpinReversalTransformComposite', *_deprecated_names]
 
-def get_include() -> str:
-    """Return the directory with dwave-preprocessing's header files."""
-    import os.path
-    return os.path.join(os.path.dirname(__file__), 'include')
+__getattr__ = deprecated_getattr(__name__, _deprecated_names)

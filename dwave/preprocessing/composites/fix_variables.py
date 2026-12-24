@@ -17,9 +17,8 @@ import warnings
 
 from dimod.binary.binary_quadratic_model import as_bqm
 from dimod.core.composite import ComposedSampler
+from dimod.presolve.lower_bounds import roof_duality
 from dimod.sampleset import SampleSet, append_variables
-
-from dwave.preprocessing.lower_bounds import roof_duality
 
 __all__ = ['FixVariablesComposite']
 

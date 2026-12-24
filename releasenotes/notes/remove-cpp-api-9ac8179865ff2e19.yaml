@@ -1,0 +1,3 @@
+---
+upgrade:
+  - Require dimod 0.12.24 or later and NumPy 2.0.0 or later, and remove the C++ and Cython APIs, including ``get_include()``.

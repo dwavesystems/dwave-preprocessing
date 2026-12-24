@@ -12,10 +12,8 @@
 #    See the License for the specific language governing permissions and
 #    limitations under the License.
 
+from dwave.preprocessing._deprecated import deprecated_getattr
 
-class InvalidModelError(ValueError):
-    """Error for models that are ill-constructed or otherwise not valid.
+__all__ = ['InvalidModelError']
 
-    This is disctinct from infeasibility.
-    """
-    pass
+__getattr__ = deprecated_getattr(__name__, __all__)

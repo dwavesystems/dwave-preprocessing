@@ -12,5 +12,11 @@
 #    See the License for the specific language governing permissions and
 #    limitations under the License.
 
-from dwave.preprocessing.presolve.pypresolve import *
-from dwave.preprocessing.presolve.exceptions import *
+import dwave.preprocessing.presolve.cypresolve
+import dwave.preprocessing.presolve.exceptions
+import dwave.preprocessing.presolve.pypresolve
+from dwave.preprocessing._deprecated import deprecated_getattr
+
+__all__ = ['Feasibility', 'InvalidModelError', 'Presolver', 'TechniqueFlags']
+
+__getattr__ = deprecated_getattr(__name__, __all__)

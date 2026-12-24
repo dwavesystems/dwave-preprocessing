@@ -1,0 +1,5 @@
+---
+deprecations:
+  - |
+    Deprecate ``roof_duality()`` and ``dwave.preprocessing.presolve``. Use
+    ``dimod.presolve.lower_bounds.roof_duality()`` and ``dimod.presolve`` instead.

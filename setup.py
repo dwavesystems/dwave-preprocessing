@@ -12,60 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import os
-
-from setuptools import setup, Extension
-from setuptools.command.build_ext import build_ext as _build_ext
-
-import dimod
-
-from Cython.Build import cythonize
-
-
-extra_compile_args = {
-    'msvc': ['/std:c++17', '/EHsc'],
-    'unix': ['-std=c++17'],
-}
-
-extra_link_args = {
-    'msvc': [],
-    'unix': ['-std=c++17'],
-}
-
-
-class build_ext(_build_ext):
-    def build_extensions(self):
-        compiler = self.compiler.compiler_type
-
-        compile_args = extra_compile_args[compiler]
-        for ext in self.extensions:
-            ext.extra_compile_args.extend(compile_args)
-
-        link_args = extra_link_args[compiler]
-        for ext in self.extensions:
-            ext.extra_compile_args.extend(link_args)
-
-        super().build_extensions()
+from setuptools import setup
 
 
 setup(
     name='dwave-preprocessing',
-    cmdclass=dict(build_ext=build_ext),
-    ext_modules=cythonize(
-        [Extension('dwave.preprocessing.cyfix_variables',
-                   ['dwave/preprocessing/cyfix_variables.pyx']),
-         Extension('dwave.preprocessing.presolve.cypresolve',
-                   ['dwave/preprocessing/presolve/cypresolve.pyx']),
-         ],
-        annotate=True,
-        nthreads=int(os.getenv('CYTHON_NTHREADS', 0)),
-        ),
-    include_dirs=[
-        dimod.get_include(),
-        'extern/spdlog/include/',
-        ],
     install_requires=[
-        'numpy>=1.23.2,<3.0.0',     # this is the oldest supported NumPy on Python 3.11
-        'dimod>=0.12.21,<0.13.0'
+        'numpy>=2.0.0,<3.0.0',      # oldest that dimod 0.12.24 supports
+        'dimod>=0.12.24,<0.13.0'
         ],
 )
